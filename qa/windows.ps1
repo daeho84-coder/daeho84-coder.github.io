@@ -9,6 +9,7 @@ param(
     [string]$OldSetup,
     [string]$Legacy,
     [string]$Manifest,
+    [switch]$LiveFeed,
     [string]$Version = '0.34.0'
 )
 $ErrorActionPreference = 'Stop'
@@ -232,8 +233,29 @@ try {
     if ($Manifest) {
         $queue = Join-Path $config 'updates'
         [void][IO.Directory]::CreateDirectory($queue)
-        Copy-Item -LiteralPath $Setup -Destination (Join-Path $queue 'SPOT-Connect-Setup.exe')
-        Copy-Item -LiteralPath $Manifest -Destination (Join-Path $queue 'release.json')
+        if ($LiveFeed) {
+            Start-Process -FilePath $exe -ArgumentList '--login'
+            Wait-SpotPanel $false
+            $before = (Invoke-SpotPanel 'status')
+            Assert-Spot ($before.version -eq $fromVersion -and $before.update.auto) 'automatic check enabled for previous build'
+            $watch = [Diagnostics.Stopwatch]::StartNew()
+            do {
+                $s = Invoke-SpotPanel 'status'
+                if ((Test-Path -LiteralPath (Join-Path $queue 'release.json')) -and !$s.update.checking) { break }
+                if ($watch.Elapsed.TotalSeconds -gt 130) { throw "Website update did not arrive: $($s.update.message)" }
+                Start-Sleep -Milliseconds 650
+            } while ($true)
+            Assert-Spot ($s.running -and $s.version -eq $fromVersion) 'no interruption or forced restart'
+            Assert-Spot ((Get-FileHash -LiteralPath $Setup).Hash -eq (Get-FileHash -LiteralPath (Join-Path $queue 'SPOT-Connect-Setup.exe')).Hash) 'live installer hash'
+            Assert-Spot ((Get-FileHash -LiteralPath $Manifest).Hash -eq (Get-FileHash -LiteralPath (Join-Path $queue 'release.json')).Hash) 'live signed feed bytes'
+            Assert-Spot ($phone.GetStringAsync('ready').GetAwaiter().GetResult() -eq 'ok') 'phone still connected during auto download'
+            Test-SpotState
+            Stop-SpotReceiver
+            Write-Host 'PASS previous build automatically checked the public website, verified and staged the exact live setup, while phone remained connected'
+        } else {
+            Copy-Item -LiteralPath $Setup -Destination (Join-Path $queue 'SPOT-Connect-Setup.exe')
+            Copy-Item -LiteralPath $Manifest -Destination (Join-Path $queue 'release.json')
+        }
         Assert-Spot ((Get-FileHash -LiteralPath $exe).Hash -ne $AppHash) 'initial binary differs'
         Start-Process -FilePath $exe -ArgumentList '--login'
         Wait-SpotPanel $true 120
