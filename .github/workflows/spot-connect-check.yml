@@ -19,8 +19,26 @@ jobs:
           if ((Get-FileHash gallery/SPOT-Connect-0.33.0.zip).Hash -ne "d7739db411e14bd4b4ae2616549396217af08353ac47bea3fa792cad0aac38c3") { throw "unexpected portable file" }
           Expand-Archive gallery/SPOT-Connect-0.33.0.zip -DestinationPath $env:RUNNER_TEMP/portable
           (Get-AuthenticodeSignature "$env:RUNNER_TEMP/portable/SPOT-Connect-0.33.0.exe").Status
-      - name: Validate installation, restart, sign-in and preservation
-        if: hashFiles('qa/windows.ps1') != ''
+      - name: Test portable migration, signed update, login, relaunch and backup
         shell: pwsh
         run: |
-          ./qa/windows.ps1 -App "$env:RUNNER_TEMP/portable/SPOT-Connect-0.33.0.exe" -Setup "$PWD/gallery/SPOT-Connect-Setup.exe"
+          if ((Get-FileHash qa/OldSetup.exe).Hash -ne '94d37a7d61aad3667b6360304204385c9e1987e78eac44876334cf42daeb0fb6') { throw 'unexpected old installer' }
+          if ((Get-FileHash gallery/SPOT-Connect-Setup.exe).Hash -ne 'b22bfcc3f737efa01d71002d8e44b9a2d0869a3edc23f13f9e89eac41b424a32') { throw 'unexpected installer' }
+          ./qa/windows.ps1 -AppHash 'edf428591c31bbfe09f263c251538b3783b828f98fad843231b2dab770fdfe6a' -Setup "$PWD/gallery/SPOT-Connect-Setup.exe" -OldSetup "$PWD/qa/OldSetup.exe" -Legacy "$env:RUNNER_TEMP/portable/SPOT-Connect-0.33.0.exe" -Manifest "$PWD/gallery/release.json"
+  wizard:
+    runs-on: windows-2025
+    timeout-minutes: 6
+    strategy:
+      fail-fast: false
+      matrix:
+        source: [local, internet]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect installer windows and observe security prompts
+        shell: pwsh
+        run: |
+          $params = @{Setup="$PWD/gallery/SPOT-Connect-Setup.exe";SetupHash='b22bfcc3f737efa01d71002d8e44b9a2d0869a3edc23f13f9e89eac41b424a32'}
+          if ('${{ matrix.source }}' -eq 'internet') { $params.InternetOrigin = $true }
+          ./qa/interactive.ps1 @params
