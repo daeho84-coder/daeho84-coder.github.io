@@ -144,6 +144,11 @@ try {
         Start-Sleep -Milliseconds 250
         if ($null -eq $setupProcess) {
             [void][SpotSetupWindow]::Find(-1)
+            if ($InternetOrigin -and !$pending.IsCompleted -and [SpotSetupWindow]::VisibleSecurityProcesses.Count -gt 0) {
+                Write-Host "::warning::Observed a security prompt before first install. Installation paused. No security prompt was accepted."
+                $step='Security prompt observed before installation'
+                return
+            }
             if (!$pending.IsCompleted) { continue }
             $setupProcess = $pending.GetAwaiter().GetResult()
             $id = $setupProcess.Id
@@ -180,6 +185,71 @@ try {
     Write-Host "Step $step, visible security windows in current session: $($observed.Count) $($observed -join ', ')"
     Write-Host 'No security dialogs were clicked. Browser download, secure desktop, reboot and consumer SmartScreen behavior remain unverified.'
 }
+# Repeated launches from the real shortcuts. Observe, never acknowledge, security dialogs.
+function Watch-UI([int]$ticks) {
+    for ($j=0; $j -lt $ticks; $j++) {
+        [void][SpotSetupWindow]::Find(-1)
+        Start-Sleep -Milliseconds 150
+    }
+}
+$profilePath = Join-Path $env:LOCALAPPDATA 'SPOT-Gallery-Connect'
+$api = 'http://127.0.0.1:39246'
+function Wait-Receiver {
+    $deadline = [datetime]::UtcNow.AddSeconds(25)
+    do {
+        Watch-UI 1
+        try {
+            $script:auth = @{'X-Panel'=[IO.File]::ReadAllText((Join-Path $profilePath 'panel.key'));Origin=$api}
+            $s = Invoke-RestMethod -Uri "$api/status" -Headers $script:auth -NoProxy -TimeoutSec 2
+            if ($s.version -eq '0.34.0') { return $s }
+        } catch {}
+    } while ([datetime]::UtcNow -lt $deadline)
+    throw "Receiver failed. Observed security prompts: $([SpotSetupWindow]::VisibleSecurityProcesses -join ',')"
+}
+function Post-Panel([string]$action) {
+    Invoke-WebRequest -Uri "$api/$action" -Method POST -Headers $script:auth -NoProxy -TimeoutSec 4 | Out-Null
+}
+function Close-Panel {
+    Post-Panel 'exit'
+    Watch-UI 12
+    if (Get-Process SPOTConnect -ErrorAction SilentlyContinue) {throw 'process still running'}
+}
+if (!$InternetOrigin) {
+    $exe = Join-Path $install 'SPOTConnect.exe'
+    [SpotSetupWindow]::VisibleSecurityProcesses.Clear()
+    Start-Process -FilePath $exe -ArgumentList '--welcome'
+    $s=Wait-Receiver
+    Watch-UI 15
+    if (!$s.update.auto -or $s.startup -or $s.registered) {throw "Incorrect defaults"}
+    if ($s.online -and (!$s.code -or !$s.running)){throw "First run QR missing"}
+    Write-Host "PASS first welcome, QR generated=$([bool]$s.code), visible security prompts=$([SpotSetupWindow]::VisibleSecurityProcesses.Count)"
+    Post-Panel 'update-off'
+    Close-Panel
+    foreach ($shortcut in @('DesktopDirectory','Programs')) {
+        [SpotSetupWindow]::VisibleSecurityProcesses.Clear()
+        $lnk = Join-Path ([Environment]::GetFolderPath($shortcut)) 'SPOT Connect.lnk'
+        $p=[SpotSetupWindow]::Launch($lnk)
+        $s=Wait-Receiver
+        Watch-UI 12
+        if ($s.update.auto) {throw 'Update opt-out lost'}
+        Write-Host "PASS shortcut $shortcut, visible security prompts=$([SpotSetupWindow]::VisibleSecurityProcesses.Count) $([SpotSetupWindow]::VisibleSecurityProcesses -join ', ')"
+        if ($shortcut -eq 'Programs') {Post-Panel 'startup'}
+        Close-Panel
+    }
+    # Disposable stand-in for an already paired phone. No user data is loaded.
+    $keypath=Join-Path $profilePath 'phone.sha256'
+    [IO.File]::WriteAllText($keypath,[Convert]::ToHexString([Security.Cryptography.RandomNumberGenerator]::GetBytes(32)).ToLowerInvariant())
+    $run=(Get-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').GetValue('SPOT Gallery Connect')
+    if ($run -ne ('"'+$exe+'" --login')) {throw 'wrong login registration'}
+    [SpotSetupWindow]::VisibleSecurityProcesses.Clear()
+    Start-Process -FilePath $exe -ArgumentList '--login'
+    $s=Wait-Receiver
+    Watch-UI 15
+    if (!$s.startup -or !$s.running -or !$s.registered) {throw 'Login failed'}
+    Write-Host "PASS simulated sign-in, visible security prompts=$([SpotSetupWindow]::VisibleSecurityProcesses.Count) $([SpotSetupWindow]::VisibleSecurityProcesses -join ', ')"
+    Close-Panel
+}
+
 $u = (Get-ItemPropertyValue -LiteralPath $uninstallKey -Name UninstallString).Trim('"')
 if ($u -ne (Join-Path $install 'Uninstall.exe')) { throw 'Unexpected uninstall entry' }
 $p = Start-Process -FilePath $u -ArgumentList '/S' -PassThru
