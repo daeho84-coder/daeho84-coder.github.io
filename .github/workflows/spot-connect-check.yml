@@ -1,0 +1,26 @@
+name: SPOT Connect Windows setup verification
+on:
+  push:
+    branches: ["qa/spot-connect-0340"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Inspect portable release
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          if ((Get-FileHash gallery/SPOT-Connect-0.33.0.zip).Hash -ne "d7739db411e14bd4b4ae2616549396217af08353ac47bea3fa792cad0aac38c3") { throw "unexpected portable file" }
+          Expand-Archive gallery/SPOT-Connect-0.33.0.zip -DestinationPath $env:RUNNER_TEMP/portable
+          (Get-AuthenticodeSignature "$env:RUNNER_TEMP/portable/SPOT-Connect-0.33.0.exe").Status
+      - name: Validate installation, restart, sign-in and preservation
+        if: hashFiles('qa/windows.ps1') != ''
+        shell: pwsh
+        run: |
+          ./qa/windows.ps1 -App "$env:RUNNER_TEMP/portable/SPOT-Connect-0.33.0.exe" -Setup "$PWD/gallery/SPOT-Connect-Setup.exe"
