@@ -1,0 +1,31 @@
+name: Publish SPOT Connect 0.44.0 for Windows x64
+on:
+  push:
+    branches: [publish/spot-connect-0.44.0]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Verify exact installer without executing it
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat _package/0.44.0/part-?? > 'SPOT-Connect-Setup-0.44.0-x64.exe'
+          echo 'd45c901d7bfad861308897a4632a1ad525ca541597c4c192016e9b7645425f23  SPOT-Connect-Setup-0.44.0-x64.exe' | sha256sum --check -
+      - name: Publish verified Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          gh release create spot-connect-v0.44.0 'SPOT-Connect-Setup-0.44.0-x64.exe' --target "$GITHUB_SHA" --title 'SPOT Connect 0.44.0 · Windows x64' --notes-file _package/0.44.0/notes.md --draft
+          test "$(gh release view spot-connect-v0.44.0 --json assets --jq '.assets[0].size')" = 133629469
+          gh release download spot-connect-v0.44.0 --dir "$RUNNER_TEMP/verified" -p 'SPOT-Connect-Setup-0.44.0-x64.exe'
+          cmp 'SPOT-Connect-Setup-0.44.0-x64.exe' "$RUNNER_TEMP/verified/SPOT-Connect-Setup-0.44.0-x64.exe"
+          gh release edit spot-connect-v0.44.0 --draft=false
