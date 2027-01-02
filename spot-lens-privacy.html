@@ -51,8 +51,13 @@ li{padding-left:.2rem;margin:.55rem 0}li::marker{color:var(--accent)}
 <p>사용자가 직접 번역, 링크 열기, 전화 걸기, 문자 메시지 작성, 연락처 저장, 이메일, 일정 추가, 지도 보기 또는 공유를 선택하면 해당 동작에 필요한 글자, 주소, 번호, 링크나 파일이 선택한 앱 또는 서비스로 전달됩니다. 카메라 촬영은 기기의 카메라 앱이 처리하며, 복사를 선택하면 내용이 Android 클립보드에 들어갑니다. 외부 앱의 저장, 동기화, 네트워크 전송에는 해당 서비스의 정책이 적용됩니다.</p>
 <p>Android 9 이하에서는 사진 저장 시 저장소 쓰기 권한을 요청할 수 있습니다. 네트워크 연결은 광고, 개인정보 선택 확인, Google Play 결제 및 구독 확인 등에 사용됩니다.</p>
 
-<h3>홈 화면 광고와 개인정보 선택</h3>
-<p>처음 7일 동안 구매 없이 홈 화면 광고가 표시되지 않습니다. 이후에도 모든 기능은 무료이며 구독하지 않은 경우 홈 화면에 배너가 표시될 수 있습니다. 편집 중에는 배너를 표시하지 않습니다.</p>
+<h3>광고와 개인정보 선택</h3>
+<p>처음 실행한 뒤 7일(168시간) 동안과 월 구독이 유효한 동안에는 광고가 없습니다. 모든 편집 기능은 계속 무료입니다. 광고를 표시할 수 있는 시점은 앱 버전에 따라 다릅니다.</p>
+<ul>
+<li><strong>1.0.0</strong> · 홈 화면에 배너가 표시될 수 있습니다. 편집 중에는 배너를 표시하지 않습니다.</li>
+<li><strong>1.0.1</strong> · 홈 배너가 없습니다. 갤러리 저장을 세 번 완료할 때마다 저장 완료 창에서 홈으로 돌아가면 전면 광고가 표시될 수 있습니다. 일괄 저장은 한 번으로 셉니다. 공유와 저장 실패는 횟수에 포함하지 않으며 광고도 표시하지 않습니다. 광고가 준비되지 않으면 해당 차례를 건너뜁니다.</li>
+</ul>
+<p>1.0.1에서는 홈 화면에서 보상형 광고를 볼지 직접 선택할 수 있습니다. 버튼을 누르는 것만으로는 보상이 지급되지 않습니다. <strong>보상을 받은 순간부터 해당 기기에서 24시간 동안</strong> 광고가 사라집니다. 앱은 광고 표시 시점을 판단하기 위해 저장 횟수와 보상을 받은 시각을 기기에 기록합니다. 보상은 다른 기기로 이전되지 않으며 앱 데이터를 지우거나 앱을 삭제하면 사라집니다. 보상이 끝나도 결제되지 않습니다.</p>
 <p>광고와 개인정보 선택 관리를 위해 Google AdMob 및 Google의 사용자 메시지 플랫폼(UMP)을 사용합니다. Google의 광고 SDK는 광고 제공, 분석과 부정행위 방지를 위해 다음 정보를 자동으로 수집하고 Google 및 광고 파트너와 공유할 수 있습니다.</p>
 <ul>
 <li>대략적인 위치를 추정할 수 있는 IP 주소</li>
@@ -60,10 +65,10 @@ li{padding-left:.2rem;margin:.55rem 0}li::marker{color:var(--accent)}
 <li>오류 기록, 실행 시간, 응답 지연 및 전력 사용량 등 진단 정보</li>
 <li>광고 ID, 앱 세트 ID 및 해당하는 경우 기기에 로그인한 계정 관련 식별자</li>
 </ul>
-<p>광고 SDK는 전송 중 데이터를 TLS로 암호화합니다. 지역과 설정에 따라 UMP가 동의 여부를 확인하고 선택을 저장합니다. 개인정보 선택 항목이 제공되는 경우 앱에서 광고 관련 선택을 변경할 수 있습니다. Android 설정에서 광고 ID를 삭제하거나 재설정할 수도 있습니다. 배너가 보이지 않는 동안에도 Google 서비스와 통신이 발생할 수 있습니다.</p>
+<p>광고 SDK는 전송 중 데이터를 TLS로 암호화합니다. 지역과 설정에 따라 UMP가 동의 여부를 확인하고 선택을 저장합니다. 개인정보 선택 항목이 제공되는 경우 앱에서 광고 관련 선택을 변경할 수 있습니다. Android 설정에서 광고 ID를 삭제하거나 재설정할 수도 있습니다. 광고가 보이지 않는 동안에도 Google 서비스와 통신이 발생할 수 있습니다.</p>
 
 <h3>선택 구독과 결제</h3>
-<p>홈 광고를 없애는 월 구독은 사용자가 Google Play에서 가격을 확인하고 직접 구매하는 경우에만 시작됩니다. 첫 7일이 지나도 자동으로 결제되지 않습니다. 구독은 취소할 때까지 매월 자동 갱신됩니다. <a href="https://play.google.com/store/account/subscriptions?hl=ko">Google Play 정기 결제</a>에서 관리하거나 취소할 수 있습니다. 앱을 삭제해도 구독은 취소되지 않습니다.</p>
+<p>광고만 제거하는 월 구독은 사용자가 Google Play에서 현지 가격을 확인하고 직접 구매하는 경우에만 시작됩니다. 첫 7일이 지나도 자동으로 결제되지 않습니다. 구독은 취소할 때까지 매월 자동 갱신됩니다. <a href="https://play.google.com/store/account/subscriptions?hl=ko">Google Play 정기 결제</a>에서 관리하거나 취소할 수 있습니다. 앱을 삭제해도 구독은 취소되지 않습니다.</p>
 <p>Google Play가 결제를 처리합니다. 앱은 구매 상태를 조회하고 구매 토큰으로 구매를 승인합니다. 카드번호를 받지 않으며 토큰이나 주문번호를 자체 저장소나 로그에 기록하지 않습니다. 구독 확인이 일시적으로 어려울 때 광고 제거를 유지하기 위해 마지막 확인 시각을 기기에 저장하고 최대 24시간 동안 이전 확인 결과를 사용합니다.</p>
 
 <h3>보관, 삭제와 문의</h3>
@@ -90,8 +95,13 @@ li{padding-left:.2rem;margin:.55rem 0}li::marker{color:var(--accent)}
 <p>If you choose to translate text, open a link, dial a number, compose a text message, save a contact, compose an email, add a calendar entry, view a map or share content, the selected app or service receives the text, address, number, link or file needed for that action. Your device’s camera app handles capture. Copying places content on the Android clipboard. The receiving service’s policies govern its storage, syncing and network transfers.</p>
 <p>On Android 9 and earlier, the app may request permission to write to storage when saving a photo. Network access supports ads, privacy choices, Google Play billing and subscription checks.</p>
 
-<h3>Home screen ads and your choices</h3>
-<p>For the first seven days, you see no home screen ads and no purchase is required. All features remain free afterwards. If you do not subscribe, a banner may appear on the home screen. The app does not show banners while you edit.</p>
+<h3>Ads and your privacy choices</h3>
+<p>You see no ads for the first seven days (168 hours) after you first open the app or while your monthly subscription is active. All editing features stay free. Where ads may appear depends on your app version.</p>
+<ul>
+<li><strong>1.0.0</strong> · A banner may appear on the home screen. Banners do not appear while you edit.</li>
+<li><strong>1.0.1</strong> · There is no home banner. A full-screen ad may appear when you return home from the confirmation screen after every third successful save to your gallery. A batch counts as one save. Shares and failed saves never count or trigger an ad. If an ad is not ready when saving finishes, the app skips it.</li>
+</ul>
+<p>In 1.0.1, you can choose to watch a rewarded ad on the home screen. Tapping the button alone earns no reward. <strong>When you earn the reward, you get 24 ad-free hours on that device.</strong> The app stores the save count and the time you earned the reward on your device to decide when ads can appear. The reward does not transfer to another device. Clearing app data or uninstalling the app removes it. You will not be charged when the reward expires.</p>
 <p>We use Google AdMob and Google’s User Messaging Platform (UMP) for ads and privacy choices. Google’s advertising SDK may automatically collect and share the following data with Google and advertising partners for ad delivery, analytics and fraud prevention.</p>
 <ul>
 <li>Your IP address, which can indicate your approximate location</li>
@@ -99,10 +109,10 @@ li{padding-left:.2rem;margin:.55rem 0}li::marker{color:var(--accent)}
 <li>Diagnostics such as crash reports, startup time, hangs and energy use</li>
 <li>Advertising ID, app set ID and, where applicable, identifiers associated with accounts signed in on your device</li>
 </ul>
-<p>The ads SDK encrypts this information in transit using TLS. Depending on your region and settings, UMP checks and stores your consent choices. Where available, use the app’s ad privacy options to change your choices. You can also reset or delete the advertising ID in Android settings. Google services may still communicate with your device when no banner is visible.</p>
+<p>The ads SDK encrypts this information in transit using TLS. Depending on your region and settings, UMP checks and stores your consent choices. Where available, use the app’s ad privacy options to change your choices. You can also reset or delete the advertising ID in Android settings. Google services may still communicate with your device when no ad is visible.</p>
 
 <h3>Optional subscription and billing</h3>
-<p>A monthly subscription removes home screen ads. It starts only if you confirm a purchase at the price shown in Google Play. The first seven days do not convert into a paid subscription. If purchased, the subscription renews monthly until canceled. Manage or cancel it in <a href="https://play.google.com/store/account/subscriptions?hl=en">Google Play subscriptions</a>. Uninstalling the app does not cancel a subscription.</p>
+<p>An optional monthly subscription removes ads. It starts only if you confirm a purchase at the local price shown in Google Play. The first seven days do not convert into a paid subscription. If purchased, the subscription renews monthly until canceled. Manage or cancel it in <a href="https://play.google.com/store/account/subscriptions?hl=en">Google Play subscriptions</a>. Uninstalling the app does not cancel a subscription.</p>
 <p>Google Play handles payment. SPOT Lens checks purchase status and uses the purchase token to acknowledge a purchase. The app does not receive your card number or save purchase tokens or order numbers in app storage or logs. It stores the last confirmation time locally and may use that status for up to 24 hours if a fresh subscription check is temporarily unavailable.</p>
 
 <h3>Retention, deletion and contact</h3>
